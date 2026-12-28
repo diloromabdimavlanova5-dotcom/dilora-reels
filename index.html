@@ -87,6 +87,15 @@ h1 span:nth-child(3) b{animation-delay:.24s}
 .stack{position:relative}
 .stack .clr{position:absolute;inset:0}
 
+/* ҳикояни ўзи кўрсатадиган тугма */
+.play{position:absolute;z-index:8;left:50%;bottom:16px;width:236px;margin-left:-118px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;
+  border:0;border-radius:99px;background:var(--paper);color:var(--ink);font:700 16px/1 var(--text);cursor:pointer}
+.play svg{width:18px;height:18px;animation:nod 1.3s ease-in-out infinite alternate}
+@keyframes nod{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+#henv .f,#henv .b{pointer-events:none}
+.hero-art{animation:sway 3.2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateY(-7px) rotate(-.8deg)}to{transform:translateY(7px) rotate(.8deg)}}
+
 /* 2. манифест */
 #mani{height:300vh}
 .mani-in{height:100%;display:flex;align-items:center;padding:0 var(--pad)}
@@ -181,7 +190,7 @@ details p{padding:0 46px 26px 0;max-width:36em}
   .hero-in{display:block;padding:84px var(--pad) 0}
   h1{font-size:min(16.6vw,11.5vh)}
   .lead{margin:16px 0 18px}
-  .hero-art{position:absolute;left:0;right:0;bottom:0;height:40%}
+  .hero-art{position:absolute;left:0;right:0;bottom:46px;height:38%}
   #hero .btn{padding:12px 20px}
   #story{height:640vh}
   .stage{top:41%}
@@ -245,7 +254,7 @@ details p{padding:0 46px 26px 0;max-width:36em}
     <div class="btns"><a class="btn" data-tg="«Ўтмишга қайтиш» видеоси">Буюртма</a><a class="btn line" data-wa="«Ўтмишга қайтиш» видеоси">WhatsApp</a></div>
   </div>
   <div class="hero-art" aria-hidden="true"><div class="env" id="henv"></div></div>
-</div></div></section>
+</div><button class="play" type="button"><span>Ҳикояни кўриш</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg></button></div></section>
 
 <section id="mani" data-bg="#24120d"><div class="pin"><div class="mani-in"><p>Битта эски сурат юборасиз. Бир кунда у жонли хотирага айланади. Суратдагилар сизга яна жилмаяди.</p></div></div></section>
 
@@ -304,7 +313,8 @@ details p{padding:0 46px 26px 0;max-width:36em}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 still.addEventListener('change',()=>location.reload());
-const STILL=still.matches;
+let want=0;try{want=localStorage.getItem('anim')==='1'}catch(e){}
+const STILL=still.matches&&!want;
 if(STILL)document.documentElement.classList.add('still');
 
 /* ---------- алоқа ҳаволалари ---------- */
@@ -445,7 +455,7 @@ S.wall=$('.wall');S.cam=$('.cam');S.whole=$('.whole');S.pc=$('.pcs');S.clr=$('.w
 S.b=$('.e.b');S.f=$('.e.f');S.fl=$('.e.flap');S.s=$('.e.s');S.cards=$$('.card div');
 for(const k of['sun','birds','dad','mom','kid'])S[k]=$('.whole .clr .'+k);
 const hv={flap:$('#henv .flap'),slot:$('#henv .slot'),clr:$('#henv .clr'),seal:$('#henv .s'),env:$('#henv'),text:$('.hero-text')};
-const track=$('.track'), stepEls=$$('.step'), paths=$$('.road path'), deco=$('.deco path'), decoLen=deco.getTotalLength();
+const playBtn=$('.play'), track=$('.track'), stepEls=$$('.step'), paths=$$('.road path'), deco=$('.deco path'), decoLen=deco.getTotalLength();
 deco.style.strokeDasharray=decoLen;
 
 function measure(){
@@ -476,6 +486,7 @@ const scenes=[
   O(hv.seal,1-seg(p,.02,.1));hv.seal.style.zIndex=5;T(hv.seal,`scale(${1-seg(p,.02,.1)*.3})`);
   hv.slot.style.zIndex=2;$('#henv .f').style.zIndex=3;
   T(hv.slot,`translateY(${-r*50}%) scale(${1+r*.38}) rotate(${r*-3}deg)`);O(hv.clr,seg(p,.6,.95));
+  O(playBtn,1-seg(p,.02,.12));playBtn.style.visibility=p>.12?'hidden':'';
   if(phone){const u=io(seg(p,.08,.5));T(hv.text,`translateY(${-u*70}px)`);O(hv.text,1-u);hv.text.style.visibility=u>.98?'hidden':'';T(hv.env,`translateY(${-u*H*.12}px) scale(${1+u*.14})`)}
   else{T(hv.text,'');O(hv.text,1);hv.text.style.visibility='';T(hv.env,`translateY(${mix(4,24,o)}%)`)}
  },
@@ -519,7 +530,7 @@ function tick(){
 const wake=()=>{if(!busy){busy=1;requestAnimationFrame(tick)}};
 function start(){
   measure();last.length=0;
-  if(STILL){[.95,1,.5,0,1,1].forEach((p,i)=>scenes[i](p));S.cards.forEach(c=>{c.style.opacity=1;c.style.transform=''});track.style.transform='';stepEls.forEach(e=>e.style.opacity=1);bgs.forEach((b,i)=>{b.i.style.opacity=0;b.s.style.background=b.s.dataset.bg});hv.text.style.cssText='';return}
+  if(STILL){[.95,1,.5,0,1,1].forEach((p,i)=>scenes[i](p));S.cards.forEach(c=>{c.style.opacity=1;c.style.transform=''});track.style.transform='';stepEls.forEach(e=>e.style.opacity=1);bgs.forEach((b,i)=>{b.i.style.opacity=0;b.s.style.background=b.s.dataset.bg});hv.text.style.cssText='';playBtn.style.cssText='';return}
   cur=scrollY;draw(cur);
 }
 start();
@@ -528,6 +539,17 @@ let ow=innerWidth,oh=innerHeight,tm;
 addEventListener('resize',()=>{if(innerWidth===ow&&(phone||innerHeight===oh))return;ow=innerWidth;oh=innerHeight;clearTimeout(tm);tm=setTimeout(start,120)});
 $('.list').addEventListener('toggle',()=>{if(!STILL){const y=scrollY;secs=ids.map(s=>({top:s.getBoundingClientRect().top+y,len:Math.max(1,s.offsetHeight-H)}));bgs.forEach(b=>b.top=b.s.getBoundingClientRect().top+y);wake()}},true);
 if(!STILL)addEventListener('scroll',wake,{passive:true});
+
+/* ---------- тугма: ҳикоя ўзи айланади, фойдаланувчи тегса тўхтайди ---------- */
+let auto=0;
+if(STILL)$('span',playBtn).textContent='Анимация билан';
+playBtn.addEventListener('click',()=>{
+  if(STILL){try{localStorage.setItem('anim','1');location.reload()}catch(e){}return}
+  auto=1;let y=scrollY,t0=performance.now();const end=secs[3].top;
+  const go=t=>{if(!auto)return;y=Math.min(end,y+Math.min(50,t-t0)/1000*H*.55);t0=t;scrollTo(0,y);if(y<end)requestAnimationFrame(go);else auto=0};
+  requestAnimationFrame(go);
+});
+for(const e of['wheel','touchstart','keydown','pointerdown'])addEventListener(e,()=>auto=0,{passive:true});
 
 /* ---------- сичқонча ёруғлиги ---------- */
 if(!STILL&&matchMedia('(pointer:fine)').matches){
